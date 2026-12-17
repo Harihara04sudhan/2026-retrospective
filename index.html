@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hari's 2026 retrospective</title>
+<meta name="description" content="A year in review hung as a museum exhibition. Walk through the rooms, one per moment, and turn each work around to read the note on the back.">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Caveat:wght@500;700&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: one painted gallery wall per screen. The work hangs off-centre from a
+     picture rail, its label sits beside it, and the same oak floor runs under every room. */
+  --plaster: #E9E3D5;
+  --ink: #16140F;
+  --vermilion: #C5371F;
+  --label: #F8F5EC;
+  --cream: #F7EEDB;
+  --brass: #B9975B;
+
+  --display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+
+  --barh: 3.5rem;
+  --gutter: clamp(1.25rem, 6vw, 6rem);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  background: var(--ink);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #FFD35C; outline-offset: 4px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------- Top bar with the floor plan ---------- */
+.bar {
+  position: fixed; z-index: 30; top: 0; left: 0; right: 0;
+  height: var(--barh);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  color: var(--bar-fg, var(--cream));
+  background: var(--bar-bg, #C5371F);
+  background: color-mix(in srgb, var(--bar-bg, #C5371F) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color .6s ease, color .6s ease;
+}
+.mark {
+  background: none; border: 0; padding: .5rem 0; cursor: pointer;
+  font: 600 1.05rem/1 var(--display); letter-spacing: .01em; white-space: nowrap;
+}
+.mark i { font-weight: 800; }
+.plan { display: flex; align-items: center; gap: .8rem; min-width: 0; }
+.here {
+  font: 500 .7rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.plan ol { display: flex; align-items: center; gap: 4px; list-style: none; padding: 0; }
+.plan button {
+  position: relative; display: block; width: 15px; height: 15px; padding: 0;
+  border: 1.5px solid currentColor; background: transparent; cursor: pointer;
+  transition: background-color .3s ease;
+}
+.plan button::before { content: ""; position: absolute; inset: -14px -2px; }
+.plan li:first-child button, .plan li:last-child button { width: 26px; }
+.plan button[aria-current="true"] { background: currentColor; }
+.plan button.is-seen:not([aria-current="true"])::after {
+  content: ""; position: absolute; inset: 3.5px; background: currentColor; opacity: .55;
+}
+
+/* ---------- A room ---------- */
+.room {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100vh; min-height: 100svh;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--wall); color: var(--on);
+}
+.wall {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas: "art head" "art label";
+  align-content: center;
+  column-gap: clamp(2rem, 6vw, 6rem); row-gap: 1.6rem;
+  padding: calc(var(--barh) + clamp(1.75rem, 5vh, 3.5rem)) var(--gutter) clamp(1.5rem, 4vh, 3rem);
+  --spot-x: 27%;
+}
+.room.mirror .wall {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-areas: "head art" "label art";
+  --spot-x: 73%;
+}
+/* gallery lighting: a pool of light on the work, shade toward the corners */
+.wall::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 75% at var(--spot-x) 40%, rgba(255, 238, 205, .22), rgba(255, 238, 205, 0) 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, .16), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0) 75%, rgba(0, 0, 0, .14));
+  transition: opacity 1.2s ease;
+}
+/* paint texture */
+.wall::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.rail {
+  position: absolute; z-index: 2; left: 0; right: 0; top: 0;
+  height: calc(var(--barh) + .55rem);
+  background: linear-gradient(180deg, rgba(0, 0, 0, .3), rgba(0, 0, 0, .16));
+  border-bottom: 3px solid rgba(0, 0, 0, .28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .12);
+  pointer-events: none;
+}
+
+/* floor: skirting board, then oak planks running away from the viewer */
+.floor {
+  position: relative; overflow: hidden;
+  height: clamp(3.25rem, 11vh, 7rem);
+  background: linear-gradient(180deg, #55341C 0%, #8A5C35 50%, #A9794A 100%);
+}
+.floor::before {
+  content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: .7rem;
+  background: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, .44)), var(--wall);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 12px rgba(0, 0, 0, .4);
+}
+.floor::after {
+  content: ""; position: absolute; left: -60%; right: -60%; top: 0; height: 420%;
+  transform-origin: 50% 0; transform: perspective(240px) rotateX(62deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(40, 20, 5, .42) 0 2px, transparent 2px 5.5rem),
+    repeating-linear-gradient(0deg, rgba(40, 20, 5, .22) 0 2px, transparent 2px 9rem);
+}
+
+/* ---------- The hung work ---------- */
+.hang {
+  grid-area: art; justify-self: center; position: relative;
+  width: min(100%, 26rem, 46vh); width: min(100%, 26rem, 46svh);
+  filter: brightness(1) saturate(1);
+  transition: filter 1.2s ease;
+}
+.js .room:not(.is-lit) .hang { filter: brightness(.58) saturate(.8); }
+.js .room:not(.is-lit) .wall::before { opacity: 0; }
+
+.work {
+  position: relative; display: block; width: 100%; padding: 0;
+  border: 0; background: none; cursor: pointer; text-align: left;
+  perspective: 1400px; -webkit-tap-highlight-color: transparent;
+}
+.wires {
+  position: absolute; left: 22%; right: 22%; bottom: calc(100% - 4px); height: 100vh;
+  border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor;
+  opacity: .38; pointer-events: none;
+}
+.flip {
+  position: relative; display: block;
+  transform-style: preserve-3d;
+  transition: transform .95s cubic-bezier(.3, .75, .2, 1);
+}
+.work[aria-pressed="true"] .flip { transform: rotateY(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .work:hover .flip { transform: rotateY(-7deg); }
+  .work[aria-pressed="true"]:hover .flip { transform: rotateY(187deg); }
+}
+.face {
+  display: block; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 26px 34px -16px rgba(0, 0, 0, .6), 0 3px 7px rgba(0, 0, 0, .32);
+}
+
+.frame { position: relative; padding: var(--fw, 14px); background: var(--fbg, #141414); }
+.frame::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .4),
+    inset 1px 0 0 rgba(255, 255, 255, .15), inset -1px 0 0 rgba(0, 0, 0, .25);
+}
+.mat {
+  display: block; padding: var(--mw, 0px); background: #F4EFE3;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .28), inset 0 3px 6px rgba(0, 0, 0, .28);
+}
+.mat canvas, .mat img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .2);
+}
+.frame--gilt {
+  --fw: clamp(13px, 1.7vw, 21px);
+  --fbg: linear-gradient(135deg, #7A5A1C 0%, #E9CE7A 16%, #B58C2E 36%, #F3DE95 54%, #A37B24 72%, #E5C669 88%, #7A5A1C 100%);
+}
+.frame--gilt::after {
+  content: ""; position: absolute; inset: 5px; pointer-events: none;
+  border: 1px solid rgba(70, 45, 5, .45); box-shadow: 0 0 0 1px rgba(255, 244, 200, .4);
+}
+.frame--black { --fw: 9px; --mw: clamp(14px, 2.2vw, 26px); --fbg: linear-gradient(135deg, #2A2A2A, #0E0E0E); }
+.frame--oak {
+  --fw: 14px; --mw: clamp(10px, 1.6vw, 18px);
+  --fbg: repeating-linear-gradient(92deg, rgba(60, 35, 10, .2) 0 1px, transparent 1px 7px), linear-gradient(135deg, #B98B52, #D8AD74 50%, #A87840);
+}
+.frame--white { --fw: 16px; --mw: 0px; --fbg: linear-gradient(135deg, #FDFBF6, #E2DCCD); }
+.frame--steel { --fw: 6px; --mw: clamp(16px, 2.4vw, 28px); --fbg: linear-gradient(135deg, #8E9299, #E6E9ED 40%, #9A9EA6 62%, #D5D8DD); }
+.frame--walnut {
+  --fw: 16px; --mw: 10px;
+  --fbg: repeating-linear-gradient(88deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 6px), linear-gradient(135deg, #4A2D1B, #6F472C 50%, #3E2415);
+}
+
+/* the back of the canvas */
+.back {
+  position: absolute; inset: 0; transform: rotateY(180deg);
+  display: grid; padding: clamp(13px, 1.7vw, 19px);
+  background: repeating-linear-gradient(91deg, rgba(90, 60, 20, .14) 0 1px, transparent 1px 6px), #D6B685;
+}
+.back::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 0, 0, .3);
+}
+.linen {
+  position: relative; overflow: hidden;
+  display: grid; align-content: center; gap: .8rem;
+  padding: 22% 1rem 1rem;
+  color: #1B2136;
+  background:
+    repeating-linear-gradient(0deg, rgba(80, 60, 30, .12) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(80, 60, 30, .12) 0 1px, transparent 1px 3px),
+    #CDBD9B;
+  box-shadow: inset 0 0 0 1px rgba(60, 40, 10, .4), inset 0 5px 12px rgba(0, 0, 0, .2);
+}
+.hangwire {
+  position: absolute; left: 7%; right: 7%; top: 6%; height: 11%;
+  border-bottom: 1.5px solid rgba(35, 35, 35, .7);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.hangwire::before, .hangwire::after {
+  content: ""; position: absolute; top: -4px; width: 9px; height: 9px;
+  border: 2px solid #6E6A60; border-radius: 50%; background: #CDBD9B;
+}
+.hangwire::before { left: -5px; }
+.hangwire::after { right: -5px; }
+.sticker {
+  justify-self: start; max-width: 88%;
+  padding: .45rem .55rem .4rem; background: #F8F5EC; color: var(--ink);
+  font: 400 .6rem/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase;
+  transform: rotate(-1.5deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+.sticker b { font-weight: 500; display: block; }
+.note {
+  font: 700 clamp(1.3rem, 2.5vw, 1.85rem)/1.12 var(--hand);
+  transform: rotate(-2deg); text-wrap: balance;
+}
+.note--long { font-size: clamp(1.05rem, 2.1vw, 1.65rem); }
+.sig { justify-self: end; font: 500 1.15rem/1 var(--hand); opacity: .8; transform: rotate(-4deg); }
+
+/* the invitation to touch */
+.touch {
+  display: flex; align-items: center; gap: .65rem; flex-wrap: wrap;
+  margin-top: 1.1rem; font: 500 .82rem/1.25 var(--text);
+}
+.touch-tag {
+  flex: none; padding: .5em .65em .42em;
+  background: var(--vermilion); color: #FFF4E2;
+  font: 500 .66rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  transform: rotate(-3deg); box-shadow: 0 2px 0 rgba(0, 0, 0, .28);
+}
+body:not(.has-touched) .room.is-lit .touch-tag { animation: nudge 3.2s ease-in-out 1.6s infinite; }
+@keyframes nudge {
+  0%, 82%, 100% { transform: rotate(-3deg); }
+  86% { transform: rotate(-9deg) scale(1.06); }
+  90% { transform: rotate(3deg) scale(1.06); }
+  94% { transform: rotate(-6deg); }
+}
+
+/* ---------- Wall text and label ---------- */
+.head { grid-area: head; align-self: end; min-width: 0; }
+.eyebrow {
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  font: 600 .78rem/1 var(--text); letter-spacing: .17em; text-transform: uppercase;
+}
+.roomno { padding: .42em .6em .36em; border: 1.5px solid currentColor; }
+.head h2 {
+  margin-top: 1rem; max-width: 13ch;
+  font: 600 clamp(2.15rem, 5.4vw, 4.7rem)/.98 var(--display);
+  font-variation-settings: "opsz" 30;
+  letter-spacing: -.018em; text-wrap: balance;
+}
+.label {
+  grid-area: label; align-self: start; min-width: 0;
+  width: 100%; max-width: 29rem;
+  padding: 1.05rem 1.25rem 1.15rem;
+  background: var(--label); color: var(--ink);
+  box-shadow: 0 12px 24px -14px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .28);
+}
+.acc { font: 500 .7rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .62; }
+.line { margin-top: .65rem; font-size: clamp(1.05rem, 1.35vw, 1.22rem); line-height: 1.42; font-weight: 500; }
+.stat {
+  display: flex; align-items: baseline; gap: .55rem;
+  margin-top: .95rem; padding-top: .85rem; border-top: 1px solid rgba(22, 20, 15, .2);
+  font-weight: 600; letter-spacing: .02em;
+}
+.stat b {
+  font: italic 700 clamp(2.5rem, 5vw, 3.7rem)/.86 var(--display);
+  font-variation-settings: "opsz" 12;
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em;
+}
+.medium { margin-top: .6rem; font: 400 .72rem/1.5 var(--mono); opacity: .72; }
+
+/* ---------- Lobby ---------- */
+.lobby .wall {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas: "poster ticket" "poster intro";
+  grid-template-rows: auto auto; align-content: center; align-items: end;
+  --spot-x: 35%;
+}
+.poster { grid-area: poster; align-self: center; min-width: 0; }
+.kicker {
+  display: flex; align-items: center; gap: .9rem;
+  font: 600 .78rem/1 var(--text); letter-spacing: .2em; text-transform: uppercase;
+}
+.kicker .rule { width: 3rem; height: 1.5px; background: currentColor; }
+.title { margin-top: clamp(.5rem, 2vh, 1.5rem); font-weight: inherit; }
+.who {
+  display: block; font: 500 clamp(2.2rem, 5.6vw, 5.2rem)/1 var(--display);
+  letter-spacing: -.01em; margin-bottom: -.08em;
+}
+.year {
+  display: flex; margin-left: -.045em;
+  font: italic 800 clamp(8rem, 22vw, 22rem)/.82 var(--display);
+  letter-spacing: -.05em; font-variant-numeric: lining-nums;
+}
+.year span { display: block; animation: rise .95s cubic-bezier(.2, .8, .2, 1) both; }
+.year span:nth-child(2) { animation-delay: .08s; }
+.year span:nth-child(3) { animation-delay: .16s; }
+.year span:nth-child(4) { animation-delay: .24s; }
+@keyframes rise { from { transform: translateY(.14em); opacity: 0; } to { transform: none; opacity: 1; } }
+.sub {
+  display: block; margin-top: clamp(.9rem, 2.4vh, 1.6rem);
+  font: 600 clamp(.85rem, 1.5vw, 1.3rem)/1 var(--text); letter-spacing: .44em; text-transform: uppercase;
+}
+.intro { grid-area: intro; min-width: 0; max-width: 27rem; justify-self: end; }
+.walltext { font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.55; }
+.walltext strong { font-weight: 700; }
+.enter {
+  display: inline-flex; align-items: center; gap: .7rem;
+  margin-top: 1.4rem; padding: .95rem 1.25rem .9rem;
+  border: 0; background: var(--cream); color: var(--ink); cursor: pointer;
+  font: 600 .86rem/1 var(--text); letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .3);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.enter:hover { transform: translateY(-2px); box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+.enter:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.enter svg { width: 1em; height: 1em; }
+.sample-note { margin-top: 1rem; font: 400 .7rem/1.4 var(--mono); letter-spacing: .04em; opacity: .85; }
+
+.ticket {
+  grid-area: ticket; justify-self: end; align-self: start;
+  display: grid; grid-template-columns: auto 1fr; width: min(100%, 19rem);
+  background: var(--cream); color: var(--ink);
+  font: 400 .72rem/1.35 var(--mono);
+  transform: rotate(4deg); box-shadow: 0 16px 26px -12px rgba(0, 0, 0, .55);
+}
+.t-stub {
+  display: grid; place-items: center; padding: .6rem .5rem;
+  border-right: 2px dashed rgba(22, 20, 15, .45);
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-weight: 500; letter-spacing: .22em; text-transform: uppercase; font-size: .62rem;
+}
+.t-body { padding: .8rem .9rem .75rem; display: grid; gap: .15rem; }
+.t-top { font-weight: 500; letter-spacing: .22em; text-transform: uppercase; font-size: .62rem; }
+.t-name { font: italic 800 1.5rem/1.05 var(--display); margin: .2rem 0 .45rem; }
+.t-row { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(22, 20, 15, .2); padding-top: .25rem; }
+.t-row span:first-child { opacity: .6; text-transform: uppercase; letter-spacing: .08em; }
+
+/* ---------- Exit ---------- */
+.exit .wall {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "thanks receipt";
+  align-items: center; --spot-x: 30%;
+}
+.thanks { grid-area: thanks; min-width: 0; }
+.exit-sign {
+  display: inline-block; padding: .55em .55em .5em .9em;
+  background: #0C3F25; color: #D8FFE5;
+  font: 700 .8rem/1 var(--text); letter-spacing: .34em;
+  text-shadow: 0 0 8px rgba(140, 255, 185, .95);
+  box-shadow: 0 0 22px rgba(70, 220, 130, .45), inset 0 0 0 1.5px rgba(190, 255, 215, .5);
+}
+.thanks h2 {
+  margin-top: 1.4rem; max-width: 9ch;
+  font: italic 700 clamp(3rem, 8.4vw, 7.4rem)/.9 var(--display);
+  font-variation-settings: "opsz" 40;
+  letter-spacing: -.03em; text-wrap: balance;
+}
+.thanks-text { margin-top: 2.1rem; max-width: 34rem; font-size: clamp(1.05rem, 1.4vw, 1.22rem); line-height: 1.55; }
+.thanks-sig { margin-top: .6rem; font: 700 2.2rem/1 var(--hand); transform: rotate(-3deg); transform-origin: left; }
+.again {
+  display: inline-flex; align-items: center; gap: .7rem;
+  margin-top: 1.5rem; padding: .9rem 1.2rem .85rem;
+  border: 1.5px solid currentColor; background: transparent; cursor: pointer;
+  font: 600 .82rem/1 var(--text); letter-spacing: .12em; text-transform: uppercase;
+  transition: background-color .2s ease, color .2s ease;
+}
+.again:hover { background: var(--ink); color: var(--plaster); }
+.again svg { width: 1em; height: 1em; }
+
+.receipt {
+  grid-area: receipt; justify-self: center; min-width: 0;
+  width: min(100%, 22rem); padding: 1.4rem 1.3rem 2.1rem;
+  background: #FCFAF4; color: var(--ink);
+  font: 400 .78rem/1.5 var(--mono);
+  transform: rotate(1.6deg);
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .28));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 100%;
+}
+.r-head { font: italic 800 1.55rem/1.05 var(--display); }
+.r-sub { margin-top: .3rem; text-transform: uppercase; letter-spacing: .08em; font-size: .66rem; opacity: .7; }
+.receipt dl { margin-top: .9rem; border-top: 1.5px dashed rgba(22, 20, 15, .45); }
+.receipt dl div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: .42rem 0; border-bottom: 1px dashed rgba(22, 20, 15, .25);
+}
+.receipt dt { text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; opacity: .7; flex: none; }
+.receipt dd { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.r-type { margin-top: .95rem; display: grid; gap: .15rem; }
+.r-type span { text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; opacity: .7; }
+.r-type strong { font: italic 800 1.7rem/1.05 var(--display); }
+.r-type em { font-style: normal; }
+.r-back {
+  margin-top: .9rem; width: 100%; padding: .7rem .8rem .65rem;
+  border: 0; background: var(--vermilion); color: #FFF4E2; cursor: pointer;
+  font: 500 .72rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.r-back:hover { background: #A92C17; }
+.barcode { height: 2.6rem; margin-top: 1.1rem; }
+.r-foot { margin-top: .7rem; font-size: .64rem; line-height: 1.5; opacity: .7; }
+
+noscript p { padding: 1rem var(--gutter); background: var(--label); color: var(--ink); }
+
+/* ---------- Phone and tablet ---------- */
+@media (max-width: 820px) {
+  .wall, .room.mirror .wall, .lobby .wall, .exit .wall {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "art" "head" "label";
+    row-gap: 1.25rem; --spot-x: 50%;
+    padding-top: calc(var(--barh) + 2.6rem);
+  }
+  .lobby .wall, .exit .wall { padding-top: calc(var(--barh) + 1.75rem); }
+  .kicker { font-size: .68rem; letter-spacing: .15em; gap: .6rem; white-space: nowrap; }
+  .kicker .rule { width: 1.5rem; }
+  .hang { width: min(72%, 17.5rem, 40vh); width: min(72%, 17.5rem, 40svh); }
+  .head { align-self: auto; }
+  .head h2 { max-width: 16ch; }
+  .label { max-width: none; }
+  .here { font-size: .64rem; }
+
+  .lobby .wall { grid-template-areas: "poster" "intro" "ticket"; row-gap: 1.5rem; align-items: start; }
+  .year { font-size: clamp(6rem, 33vw, 16rem); }
+  .intro { justify-self: start; }
+  .ticket { justify-self: end; width: min(78%, 17rem); margin-top: .25rem; }
+
+  .exit .wall { grid-template-areas: "thanks" "receipt"; row-gap: 2.25rem; }
+  .receipt { justify-self: start; margin-bottom: 1rem; }
+}
+@media (max-width: 820px) and (max-height: 760px) {
+  .ticket { display: none; }
+}
+@media (max-width: 400px) {
+  .plan ol { gap: 3px; }
+  .plan button { width: 13px; height: 13px; }
+  .plan li:first-child button, .plan li:last-child button { width: 20px; }
+}
+@media (min-width: 821px) and (min-height: 640px) {
+  html { scroll-snap-type: y proximity; }
+  .room { scroll-snap-align: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .flip { transition: none; }
+  .work:hover .flip { transform: none; }
+  .work[aria-pressed="true"] .flip, .work[aria-pressed="true"]:hover .flip { transform: rotateY(180deg); }
+  .year span, .touch-tag { animation: none !important; }
+  .hang, .wall::before, .bar { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <button class="mark" type="button" data-go="lobby"><span data-artist>Hari</span>, <i data-year>2026</i></button>
+  <nav class="plan" aria-label="Floor plan">
+    <span class="here" id="here">Lobby</span>
+    <ol id="plan"></ol>
+  </nav>
+</header>
+
+<main id="museum">
+
+  <section class="room lobby is-lit" id="lobby" data-name="Lobby" data-wall="#C5371F" data-on="#F7EEDB" style="--wall:#C5371F;--on:#F7EEDB">
+    <div class="wall">
+      <div class="poster">
+        <p class="kicker">A solo exhibition <span class="rule"></span> <span id="k-rooms">Five rooms</span></p>
+        <h1 class="title" id="title" aria-label="Hari, 2026: A Retrospective">
+          <span class="who" data-artist aria-hidden="true">Hari</span>
+          <span class="year" id="year" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>6</span></span>
+          <span class="sub" aria-hidden="true">A Retrospective</span>
+        </h1>
+      </div>
+      <aside class="ticket" aria-label="Your ticket">
+        <span class="t-stub">Admit one</span>
+        <span class="t-body">
+          <span class="t-top">Entry ticket</span>
+          <span class="t-name"><span data-artist>Hari</span>, <span data-year>2026</span></span>
+          <span class="t-row"><span>Date</span><span id="t-date">Open daily</span></span>
+          <span class="t-row"><span>Rooms</span><span id="t-rooms">5</span></span>
+          <span class="t-row"><span>Price</span><span>Free</span></span>
+        </span>
+      </aside>
+      <div class="intro">
+        <p class="walltext" id="walltext">Works from one year, hung in the order they happened. Each picture is drawn in your browser. <strong>Please touch.</strong> Turn any work around to read what is written on the back.</p>
+        <button class="enter" type="button" data-go="room-1">Enter the exhibition
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v13M2.5 8.5 8 14l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <p class="sample-note" id="sample-note" hidden>Preview hang. The works on these walls are samples.</p>
+      </div>
+      <div class="rail"></div>
+    </div>
+    <div class="floor"></div>
+  </section>
+
+  <noscript><p>This exhibition draws its pictures in your browser. Turn on JavaScript to see the works.</p></noscript>
+
+  <!-- rooms are hung here from the SHOW list below -->
+
+  <section class="room exit" id="exit" data-name="Exit" data-wall="#E9E3D5" data-on="#16140F" style="--wall:#E9E3D5;--on:#16140F">
+    <div class="wall">
+      <div class="thanks">
+        <p class="exit-sign" aria-hidden="true">EXIT</p>
+        <h2>Thank you for visiting.</h2>
+        <p class="thanks-text" id="thanks-text">That was my 2026.</p>
+        <p class="thanks-sig" data-artist>Hari</p>
+        <button class="again" type="button" data-go="lobby">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15V2M2.5 7.5 8 2l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Walk it again
+        </button>
+      </div>
+      <div class="receipt" id="receipt">
+        <p class="r-head">Your visit, in review</p>
+        <p class="r-sub" id="r-sub">Hari, 2026: A Retrospective</p>
+        <dl>
+          <div><dt>Date</dt><dd id="r-date">Today</dd></div>
+          <div><dt>Time inside</dt><dd id="r-time">0:00</dd></div>
+          <div><dt>Rooms visited</dt><dd id="r-rooms">0 of 5</dd></div>
+          <div><dt>Works turned</dt><dd id="r-flips">0 of 5</dd></div>
+          <div><dt>Longest look</dt><dd id="r-long">None yet</dd></div>
+        </dl>
+        <p class="r-type"><span>Visitor type</span><strong id="r-type">The Shortcut</strong><em id="r-typeline">You came in through the exit.</em></p>
+        <button class="r-back" id="r-back" type="button" hidden>Go back</button>
+        <div class="barcode" id="barcode" aria-hidden="true"></div>
+        <p class="r-foot">Nothing here is saved or sent. These numbers live in this tab and are gone when you close it.</p>
+      </div>
+      <div class="rail"></div>
+    </div>
+    <div class="floor"></div>
+  </section>
+
+</main>
+
+<p class="visually-hidden" aria-live="polite" id="announce"></p>
+
+<script>
+/* =====================================================================
+   THE SHOW
+   Everything a visitor reads comes from this list. To hang your own
+   year, edit the works below. Use five to seven.
+
+   title   Short title of the moment.
+   month   Month it happened. Leave it out to show the year alone.
+   year    Optional. Only for a work made before the year of the show.
+   line    One sentence on why it mattered. Shown word for word.
+   number  Optional. The picture is drawn from it: one mark per unit.
+   unit    [singular, plural] for the number.
+   lead    Optional word printed before the number, such as "Top".
+   field   Optional, with style "dots". Draws this many dots and picks
+           out `number` of them in red.
+   style   strokes | rings | dots | strata | blocks | path | rays | overlap
+   back    The handwritten note a visitor finds on the back.
+   image   Optional photo (data: URI) to hang instead of the drawing.
+   ===================================================================== */
+const SHOW = {
+  artist: "Hari",
+  year: 2026,
+  sample: false, // true shows a "samples" note in the lobby
+  thanks: "That was my 2026. If one of these rooms reminded you of your own year, that is the best review I could ask for.",
+  works: [
+    {
+      title: "Building AI agents",
+      line: "I started building intelligent agents, MCP integrations and AI-powered applications for real-world use.",
+      style: "rays",
+      back: "Turning ideas into working products."
+    },
+    {
+      title: "Graduation",
+      month: "June",
+      line: "I completed my degree while continuing to build my career in AI and software engineering.",
+      number: 1, unit: ["degree", "degrees"], style: "rings",
+      back: "A milestone, not the destination."
+    },
+    {
+      title: "Growing into leadership",
+      month: "October",
+      line: "Eleven months after joining ArmorIQ, I moved into a founding-engineer-level role with more ownership of engineering and product.",
+      number: 11, unit: ["month", "months"], style: "path",
+      back: "Taking ownership beyond individual contributions."
+    },
+    {
+      title: "Exploring AI evaluation",
+      month: "November",
+      line: "I began gaining international project experience through AI training, coding evaluation and annotation work.",
+      style: "strata",
+      back: "Learning how AI systems are evaluated, improved and trained."
+    },
+    {
+      title: "Adversarial security tasks",
+      month: "December",
+      line: "I built tasks for an AI coding benchmark to test whether a frontier model can be reliably stumped on real security work.",
+      number: 11, unit: ["task design", "task designs"], style: "blocks",
+      back: "A \"fair and deterministic\" task is usually one the model can just program its way through. That changed what I think is hard."
+    }
+  ]
+};
+
+/* Wall paint, frame and pigments for each room, in hanging order. */
+const WALLS = [
+  { wall: "#1F3A30", on: "#F1EADB", pigs: ["#D2452C", "#E0A630", "#2C4FA3"], frame: "gilt" },
+  { wall: "#C8962C", on: "#1A160E", pigs: ["#2C4FA3", "#D2452C", "#5A2B4F"], frame: "black" },
+  { wall: "#1B2D4F", on: "#F1EADB", pigs: ["#D2452C", "#E0A630", "#E29486"], frame: "oak" },
+  { wall: "#D3A096", on: "#1A160E", pigs: ["#2E7C5A", "#2C4FA3", "#E0A630"], frame: "white" },
+  { wall: "#3D2038", on: "#F1EADB", pigs: ["#E0A630", "#E29486", "#2E7C5A"], frame: "gilt" },
+  { wall: "#22242A", on: "#F1EADB", pigs: ["#D2452C", "#E0A630", "#2C4FA3"], frame: "steel" },
+  { wall: "#17494D", on: "#F1EADB", pigs: ["#E29486", "#E0A630", "#D2452C"], frame: "walnut" }
+];
+
+(function () {
+  "use strict";
+
+  /* ---------- small helpers ---------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const TAU = Math.PI * 2;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function el(tag, props) {
+    const node = document.createElement(tag);
+    for (const key in props || {}) {
+      const val = props[key];
+      if (val == null || val === false) continue;
+      if (key === "class") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else node.setAttribute(key, val === true ? "" : val);
+    }
+    for (let i = 2; i < arguments.length; i++) {
+      const kid = arguments[i];
+      if (kid == null || kid === false) continue;
+      node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return node;
+  }
+  function hash(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return h >>> 0;
+  }
+  function rngFrom(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(r, items) {
+    let total = 0;
+    for (const it of items) total += it[1];
+    let x = r() * total;
+    for (const it of items) { x -= it[1]; if (x < 0) return it[0]; }
+    return items[0][0];
+  }
+  function mix(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = (s) => Math.round(((pa >> s) & 255) + (((pb >> s) & 255) - ((pa >> s) & 255)) * t);
+    return "rgb(" + ch(16) + "," + ch(8) + "," + ch(0) + ")";
+  }
+  const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+  const word = (n) => WORDS[n] || String(n);
+  const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 });
+  function clock(ms) {
+    const s = Math.floor(ms / 1000);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  /* ---------- the pictures ---------- */
+  const W = 960, H = 1200, INK = "#191610", PAPER = "#F2EBDB";
+
+  const NOUNS = {
+    strokes: ["stroke", "strokes"], rings: ["ring", "rings"], dots: ["dot", "dots"],
+    strata: ["band", "bands"], blocks: ["block", "blocks"], path: ["leg", "legs"], rays: ["ray", "rays"],
+    overlap: ["circle", "circles"]
+  };
+  const RED = "#D2452C";
+  const when = (work) => [work.month, work.year || SHOW.year].filter(Boolean).join(" ");
+  const STYLE_ORDER = ["strokes", "rings", "dots", "strata", "blocks", "path", "rays"];
+
+  /* How many marks a number becomes. Big numbers are drawn at one mark per 10, 100 and so on. */
+  function tally(number) {
+    if (!(number > 0)) return { n: 24, per: 0 };
+    let per = 1;
+    while (number / per > 320) per *= 10;
+    return { n: Math.max(1, Math.round(number / per)), per: per };
+  }
+
+  const PAINT = {
+    strokes(n, r, p) {
+      const m = W * 0.1;
+      const cols = Math.max(1, Math.round(Math.sqrt(n * (W - 2 * m) / (H - 2 * m))));
+      const rows = Math.ceil(n / cols);
+      const cw = (W - 2 * m) / cols, ch = (H - 2 * m) / rows, cell = Math.min(cw, ch);
+      const f = 0.0035 + 0.004 * r(), o = r() * 10;
+      const marks = [];
+      for (let i = 0; i < n; i++) {
+        const x = m + cw * ((i % cols) + 0.5) + (r() - 0.5) * cw * 0.3;
+        const y = m + ch * (Math.floor(i / cols) + 0.5) + (r() - 0.5) * ch * 0.3;
+        const ang = Math.sin(x * f + o) * 1.3 + Math.cos(y * f * 1.3 - o) * 1.3;
+        const len = cell * (0.7 + 0.5 * r()), wd = cell * (0.2 + 0.2 * r()), bend = (r() - 0.5) * cell * 0.5;
+        const col = pick(r, [[INK, 0.34], [p[0], 0.3], [p[1], 0.2], [p[2], 0.16]]);
+        const dx = Math.cos(ang) * len / 2, dy = Math.sin(ang) * len / 2;
+        marks.push((c) => {
+          c.lineCap = "round"; c.lineWidth = wd; c.strokeStyle = col;
+          c.beginPath(); c.moveTo(x - dx, y - dy);
+          c.quadraticCurveTo(x - dy / len * bend * 2, y + dx / len * bend * 2, x + dx, y + dy);
+          c.stroke();
+        });
+      }
+      return marks;
+    },
+
+    rings(n, r, p) {
+      const cx = W * (0.47 + 0.06 * r()), cy = H * (0.48 + 0.04 * r());
+      const R = W * 0.4, ph = [r() * TAU, r() * TAU, r() * TAU];
+      const lw = clamp(R / n * 0.42, 1.5, 34);
+      const marks = [];
+      for (let i = 0; i < n; i++) {
+        const rad = R * (i + 1) / n, wob = 0.03 + 0.05 * (i / n), k = 0.6 + 0.8 * r();
+        const col = pick(r, [[INK, 0.6], [p[0], 0.2], [p[1], 0.12], [p[2], 0.08]]);
+        marks.push((c) => {
+          c.beginPath();
+          for (let a = 0; a <= 140; a++) {
+            const t = a / 140 * TAU;
+            const s = 1 + wob * (Math.sin(3 * t + ph[0] + i * 0.11) + 0.6 * Math.sin(5 * t + ph[1] - i * 0.07) + 0.4 * Math.sin(9 * t + ph[2] + i * 0.05)) / 2;
+            const x = cx + Math.cos(t) * rad * s, y = cy + Math.sin(t) * rad * s * 1.2;
+            if (a) c.lineTo(x, y); else c.moveTo(x, y);
+          }
+          c.closePath(); c.lineWidth = lw * k; c.strokeStyle = col; c.stroke();
+        });
+      }
+      return marks;
+    },
+
+    dots(n, r, p, hi) {
+      const c0 = W * 0.4 / Math.sqrt(n), cx = W / 2, cy = H / 2;
+      const at = (i) => {
+        const rr = c0 * Math.sqrt(i + 0.5), th = i * 2.39996323;
+        return [cx + Math.cos(th) * rr, cy + Math.sin(th) * rr * 1.18];
+      };
+      const marks = [];
+      if (hi > 0) {
+        /* a crowd in ink, then the few picked out in red on top */
+        const chosen = [];
+        for (let k = 0; k < hi; k++) {
+          /* spread the few over the whole field, one per slice, kept off the rim */
+          const lo = Math.floor(n * 0.9 * k / hi), span = Math.max(1, Math.floor(n * 0.9 / hi));
+          chosen.push(lo + Math.floor(r() * span));
+        }
+        const big = Math.max(c0 * 1.9, 13);
+        for (let i = 0; i < n; i++) {
+          const pt = at(i), rad = c0 * (0.34 + 0.14 * r()), al = 0.68 + 0.32 * r();
+          marks.push((c) => { c.globalAlpha = al; c.fillStyle = INK; c.beginPath(); c.arc(pt[0], pt[1], rad, 0, TAU); c.fill(); });
+        }
+        chosen.forEach((i) => {
+          const pt = at(i);
+          marks.push((c) => {
+            c.globalCompositeOperation = "source-over";
+            c.fillStyle = PAPER; c.beginPath(); c.arc(pt[0], pt[1], big * 1.55, 0, TAU); c.fill();
+            c.fillStyle = RED; c.beginPath(); c.arc(pt[0], pt[1], big, 0, TAU); c.fill();
+          });
+        });
+        return marks;
+      }
+      for (let i = 0; i < n; i++) {
+        const pt = at(i), x = pt[0], y = pt[1];
+        const rad = i === 0 ? c0 * 0.56 : c0 * (0.3 + 0.16 * r());
+        const col = i === 0 ? p[0] : pick(r, [[INK, 0.62], [p[1], 0.22], [p[2], 0.16]]);
+        marks.push((c) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); });
+      }
+      return marks;
+    },
+
+    strata(n, r, p) {
+      const m = W * 0.11, top = H * 0.1, bh = H * 0.8 / n;
+      const seq = [p[1], p[0], p[2], "#191610"];
+      const marks = [];
+      for (let i = 0; i < n; i++) {
+        const u = n > 1 ? i / (n - 1) * (seq.length - 1) : 0;
+        const col = mix(seq[Math.floor(u)], seq[Math.min(seq.length - 1, Math.floor(u) + 1)], u - Math.floor(u));
+        const y0 = top + i * bh, amp = Math.min(bh * 0.28, 16);
+        const f1 = 0.004 + 0.006 * r(), ph1 = r() * TAU, f2 = 0.004 + 0.006 * r(), ph2 = r() * TAU;
+        const inL = m + r() * 26, inR = W - m - r() * 26;
+        marks.push((c) => {
+          c.fillStyle = col; c.globalAlpha = 0.93; c.beginPath();
+          for (let x = inL; x <= inR; x += 12) {
+            const y = y0 + amp * Math.sin(x * f1 + ph1);
+            if (x === inL) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          for (let x = inR; x >= inL; x -= 12) c.lineTo(x, y0 + bh * 0.9 + amp * Math.sin(x * f2 + ph2));
+          c.closePath(); c.fill();
+        });
+      }
+      return marks;
+    },
+
+    blocks(n, r, p) {
+      let k = 1;
+      while (k * (k + 1) / 2 < n) k++;
+      const s = Math.min(W * 0.8 / k, H * 0.78 / (k * 0.82)), bh = s * 0.82;
+      let rowsUsed = 0;
+      for (let rest = n, row = 0; rest > 0; row++) { rest -= k - row; rowsUsed++; }
+      const base = H / 2 + rowsUsed * bh / 2;
+      const marks = [];
+      let left = n;
+      for (let row = 0; row < k && left > 0; row++) {
+        const count = Math.min(left, k - row);
+        left -= count;
+        const x0 = W / 2 - count * s / 2 + (r() - 0.5) * s * 0.3;
+        for (let j = 0; j < count; j++) {
+          const x = x0 + j * s + s * 0.04, y = base - (row + 1) * bh;
+          const w = s * 0.92, hh = bh * 0.94, rot = (r() - 0.5) * 0.06;
+          const col = pick(r, [[p[0], 0.34], [p[1], 0.3], [p[2], 0.24], [PAPER, 0.12]]);
+          marks.push((c) => {
+            c.translate(x + w / 2, y + hh / 2); c.rotate(rot);
+            c.fillStyle = col; c.fillRect(-w / 2, -hh / 2, w, hh);
+            c.globalCompositeOperation = "source-over";
+            c.strokeStyle = INK; c.lineWidth = Math.max(2, s * 0.03); c.strokeRect(-w / 2, -hh / 2, w, hh);
+            c.beginPath(); c.moveTo(-w * 0.12, -hh / 2); c.lineTo(-w * 0.12, hh / 2);
+            c.moveTo(w * 0.12, -hh / 2); c.lineTo(w * 0.12, hh / 2);
+            c.lineWidth = Math.max(1, s * 0.012); c.stroke();
+          });
+        }
+      }
+      return marks;
+    },
+
+    path(n, r, p) {
+      const m = W * 0.15, turns = clamp(n / 6, 1.5, 5), ph = r() * TAU;
+      const pts = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        pts.push([
+          W / 2 + (W / 2 - m) * Math.sin(t * Math.PI * turns + ph) * (0.6 + 0.4 * Math.sin(t * 3.1 + ph)),
+          H - m - (H - 2 * m) * t
+        ]);
+      }
+      const lw = clamp(340 / n, 5, 24);
+      const marks = [];
+      for (let i = 0; i < n; i++) {
+        const a = pts[i], b = pts[i + 1], last = i === n - 1, fifth = (i + 1) % 5 === 0;
+        marks.push((c) => {
+          c.lineCap = "round"; c.strokeStyle = INK; c.lineWidth = lw;
+          c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+          c.globalCompositeOperation = "source-over";
+          if (i === 0) {
+            c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = lw * 0.5;
+            c.beginPath(); c.arc(a[0], a[1], lw * 1.2, 0, TAU); c.fill(); c.stroke();
+          }
+          if (last) {
+            c.strokeStyle = INK; c.lineWidth = Math.max(4, lw * 0.4);
+            c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[0], b[1] - 92); c.stroke();
+            c.fillStyle = p[0]; c.beginPath();
+            c.moveTo(b[0], b[1] - 92); c.lineTo(b[0] + 66, b[1] - 72); c.lineTo(b[0], b[1] - 50); c.closePath(); c.fill();
+          } else if (n <= 80 || fifth) {
+            c.fillStyle = fifth ? p[1] : PAPER;
+            c.beginPath(); c.arc(b[0], b[1], fifth ? lw * 1.05 : lw * 0.3, 0, TAU); c.fill();
+            if (fifth) { c.strokeStyle = INK; c.lineWidth = Math.max(2, lw * 0.34); c.stroke(); }
+          }
+        });
+      }
+      return marks;
+    },
+
+    rays(n, r, p) {
+      const cx = W / 2, cy = H * 0.52, r0 = W * 0.07, off = r() * TAU;
+      const lw = clamp(W * 0.9 / n, 2, 26);
+      const marks = [];
+      for (let i = 0; i < n; i++) {
+        const a = off + i / n * TAU, r1 = W * (0.26 + 0.19 * r());
+        const col = pick(r, [[INK, 0.4], [p[0], 0.25], [p[1], 0.2], [p[2], 0.15]]);
+        marks.push((c) => {
+          c.lineCap = "round"; c.lineWidth = lw; c.strokeStyle = col;
+          c.beginPath();
+          c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 1.15);
+          c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 1.15);
+          c.stroke();
+        });
+      }
+      return marks;
+    },
+
+    /* a few circles that share a middle: where they overlap, the pigments mix */
+    overlap(n, r, p) {
+      const cx = W / 2, cy = H * 0.5, off = -Math.PI / 2 + (r() - 0.5) * 0.5;
+      const spread = n > 1 ? W * clamp(0.17 + 0.012 * n, 0.17, 0.27) : 0;
+      const R = n > 1 ? W * clamp(0.3 - 0.008 * n, 0.12, 0.28) : W * 0.34;
+      const cols = [p[0], p[1], "#2C4FA3", p[2], "#2E7C5A"];
+      const marks = [];
+      for (let i = 0; i < n; i++) {
+        const a = off + i / n * TAU, wob = 0.96 + 0.08 * r();
+        const x = cx + Math.cos(a) * spread, y = cy + Math.sin(a) * spread * 1.08, rad = R * wob;
+        const col = cols[i % cols.length];
+        marks.push((c) => {
+          c.globalAlpha = 0.9; c.fillStyle = col;
+          c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill();
+          c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+          c.strokeStyle = INK; c.lineWidth = 5;
+          c.beginPath(); c.arc(x, y, rad, 0, TAU); c.stroke();
+        });
+      }
+      return marks;
+    }
+  };
+
+  function ground(ctx, seed) {
+    const r = rngFrom(seed ^ 0x9E3779B9);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5200; i++) {
+      ctx.fillStyle = r() < 0.55 ? "rgba(25,22,16,.055)" : "rgba(255,255,255,.4)";
+      ctx.fillRect(r() * W, r() * H, 1.6, 1.6);
+    }
+  }
+  function drawMarks(piece, from, to) {
+    const ctx = piece.ctx;
+    for (let i = from; i < to; i++) {
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      piece.marks[i](ctx);
+      ctx.restore();
+    }
+  }
+  function showCount(piece, done) {
+    if (!piece.statEl || !piece.work.number) return;
+    const n = piece.marks.length;
+    if (piece.fieldN) { piece.statEl.textContent = fmt(clamp(done - piece.fieldN, 0, piece.work.number)); return; }
+    piece.statEl.textContent = done >= n ? fmt(piece.work.number) : fmt(Math.round(piece.work.number * done / n));
+  }
+  function paintWhole(piece) {
+    if (!piece.ctx) return;
+    ground(piece.ctx, piece.seed);
+    drawMarks(piece, 0, piece.marks.length);
+    showCount(piece, piece.marks.length);
+  }
+  /* The picture is made in front of the visitor, mark by mark, as they walk in. */
+  function paintLive(piece) {
+    if (!piece.ctx || piece.played) return;
+    piece.played = true;
+    if (reduceMotion) return;
+    const n = piece.marks.length, dur = clamp(700 + n * 12, 1200, 2400), t0 = performance.now();
+    let done = 0;
+    ground(piece.ctx, piece.seed);
+    showCount(piece, 0);
+    function advance(target) {
+      if (target > done) { drawMarks(piece, done, target); done = target; showCount(piece, done); }
+    }
+    (function frame() {
+      const t = clamp((performance.now() - t0) / dur, 0, 1);
+      advance(Math.round((1 - Math.pow(1 - t, 2.2)) * n));
+      if (t < 1) requestAnimationFrame(frame);
+    })();
+    /* if the browser pauses animation frames, the picture still gets finished */
+    setTimeout(function () { advance(n); }, dur + 800);
+  }
+
+  /* ---------- hang the show ---------- */
+  const works = SHOW.works.slice(0, 12);
+  const N = works.length;
+  const pieces = [];
+  const exitRoom = $("#exit");
+  const announce = $("#announce");
+  const visit = { current: "lobby", dwell: {}, flipped: new Set(), last: performance.now() };
+
+  function buildRoom(work, i) {
+    const wallSet = WALLS[i % WALLS.length];
+    const wallColor = work.wall || wallSet.wall;
+    const style = PAINT[work.style] ? work.style : STYLE_ORDER[i % STYLE_ORDER.length];
+    const fieldN = style === "dots" && work.field > work.number ? Math.min(Math.round(work.field), 6000) : 0;
+    const tl = tally(work.number);
+    const seed = hash(work.title + "|" + (work.month || "") + "|" + i);
+    const acc = (work.year || SHOW.year) + "." + String(i + 1).padStart(2, "0");
+    const id = "room-" + (i + 1);
+
+    const piece = { work: work, seed: seed, id: id, marks: [], played: false };
+
+    let art;
+    if (work.image) {
+      art = el("img", { src: work.image, alt: work.alt || work.title, draggable: "false" });
+      piece.played = true;
+    } else {
+      art = el("canvas", { width: W, height: H, role: "img", "aria-label": "Abstract picture drawn from the number for " + work.title });
+      piece.ctx = art.getContext("2d");
+      piece.fieldN = fieldN;
+      piece.marks = fieldN
+        ? PAINT.dots(fieldN, rngFrom(seed), wallSet.pigs, Math.round(work.number))
+        : PAINT[style](tl.n, rngFrom(seed), wallSet.pigs);
+    }
+
+    const button = el("button", { class: "work", type: "button", "aria-pressed": "false" },
+      el("span", { class: "wires", "aria-hidden": "true" }),
+      el("span", { class: "flip" },
+        el("span", { class: "face frame frame--" + (work.frame || wallSet.frame) }, el("span", { class: "mat" }, art)),
+        el("span", { class: "face back" },
+          el("span", { class: "linen" },
+            el("span", { class: "hangwire", "aria-hidden": "true" }),
+            el("span", { class: "sticker" }, el("b", { text: acc }), work.title, el("br"), when(work)),
+            el("span", { class: "note" + ((work.back || work.line).length > 90 ? " note--long" : ""), text: work.back || work.line }),
+            el("span", { class: "sig", text: SHOW.artist })
+          )
+        )
+      )
+    );
+    const hintText = el("span", { text: "Tap the work to turn it around" });
+    const hang = el("div", { class: "hang" }, button,
+      el("p", { class: "touch" }, el("span", { class: "touch-tag", text: "Please touch" }), hintText));
+
+    const head = el("div", { class: "head" },
+      el("p", { class: "eyebrow" }, el("span", { class: "roomno", text: "Room " + (i + 1) }), when(work)),
+      el("h2", { text: work.title }));
+
+    const label = el("div", { class: "label" },
+      el("p", { class: "acc", text: "Acc. no. " + acc }),
+      el("p", { class: "line", text: work.line }));
+    if (work.number) {
+      const big = el("b", { text: fmt(work.number) });
+      big.style.minWidth = fmt(work.number).length * 0.56 + "em";
+      piece.statEl = big;
+      const unit = work.unit || ["", ""];
+      label.append(el("p", { class: "stat" }, work.lead ? el("span", { class: "lead", text: work.lead }) : null,
+        big, el("span", { text: work.number === 1 ? unit[0] : unit[1] })));
+    }
+    let medium;
+    if (work.image) medium = "Photograph.";
+    else if (fieldN) medium = fmt(fieldN) + " dots, " + fmt(work.number) + " of them red. Drawn in your browser.";
+    else if (!tl.per) medium = tl.n + " " + NOUNS[style][1] + ", drawn from the title alone.";
+    else {
+      const unit = work.unit || ["one", "ones"];
+      medium = tl.n + " " + NOUNS[style][tl.n === 1 ? 0 : 1] + ", one per " + (tl.per > 1 ? fmt(tl.per) + " " + unit[1] : unit[0]) + ". Drawn in your browser.";
+    }
+    label.append(el("p", { class: "medium", text: medium }));
+
+    const room = el("section", {
+      class: "room" + (i % 2 ? " mirror" : ""), id: id, "data-name": "Room " + (i + 1),
+      "data-wall": wallColor, "data-on": wallSet.on, "aria-label": "Room " + (i + 1) + ": " + work.title,
+      style: "--wall:" + wallColor + ";--on:" + wallSet.on
+    }, el("div", { class: "wall" }, hang, head, label, el("div", { class: "rail" })), el("div", { class: "floor" }));
+
+    function setLabel(turned) {
+      button.setAttribute("aria-label", turned
+        ? "Back of " + work.title + ". The note reads: " + (work.back || work.line) + " Press to turn it to the front."
+        : "Work " + (i + 1) + ", " + work.title + ". Press to turn it around and read the back.");
+    }
+    setLabel(false);
+    button.addEventListener("click", function () {
+      const turned = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(turned));
+      setLabel(turned);
+      hintText.textContent = turned ? "Tap again to see the front" : "Tap the work to turn it around";
+      if (turned) {
+        visit.flipped.add(id);
+        document.body.classList.add("has-touched");
+        announce.textContent = "On the back: " + (work.back || work.line);
+      } else {
+        announce.textContent = "";
+      }
+      renderReceipt();
+    });
+
+    piece.room = room;
+    pieces.push(piece);
+    exitRoom.before(room);
+    paintWhole(piece);
+  }
+  works.forEach(buildRoom);
+
+  /* ---------- words that depend on the show ---------- */
+  const fullTitle = SHOW.artist + ", " + SHOW.year + ": A Retrospective";
+  $$("[data-artist]").forEach((n) => { n.textContent = SHOW.artist; });
+  $$("[data-year]").forEach((n) => { n.textContent = SHOW.year; });
+  $("#title").setAttribute("aria-label", fullTitle);
+  $("#year").replaceChildren(...String(SHOW.year).split("").map((d) => el("span", { text: d })));
+  $("#k-rooms").textContent = word(N) + (N === 1 ? " room" : " rooms");
+  $("#t-rooms").textContent = N;
+  $("#r-sub").textContent = fullTitle;
+  $("#thanks-text").textContent = SHOW.thanks;
+  $("#sample-note").hidden = !SHOW.sample;
+  const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  $("#t-date").textContent = today;
+  $("#r-date").textContent = today;
+  (function () {
+    const units = works.filter((w) => w.number && w.unit).map((w) => w.unit[0].split(" ")[0]);
+    const uniq = units.filter((u, i) => units.indexOf(u) === i).slice(0, 3);
+    const marksLine = uniq.length >= 2 ? ": one mark for every " + uniq.join(", every ") : "";
+    const numbered = works.filter((w) => w.number).length;
+    const fromNumber = numbered === N ? " from a single number" + marksLine : numbered ? ", some of them from a single number" : "";
+    $("#walltext").replaceChildren(
+      SHOW.intro ? SHOW.intro + " " : "This exhibition gathers " + word(N).toLowerCase() + " works from one year, hung in the order they happened. Each picture is drawn in your browser" + fromNumber + ". ",
+      el("strong", { text: "Please touch." }),
+      " Turn any work around to read what is written on the back."
+    );
+  })();
+  (function () {
+    const r = rngFrom(hash(fullTitle));
+    const stops = [];
+    let x = 0;
+    while (x < 100) {
+      const bar = 0.6 + r() * 1.8, gap = 0.5 + r() * 1.5;
+      stops.push("#16140F " + x.toFixed(2) + "% " + (x + bar).toFixed(2) + "%", "transparent " + (x + bar).toFixed(2) + "% " + (x + bar + gap).toFixed(2) + "%");
+      x += bar + gap;
+    }
+    $("#barcode").style.background = "linear-gradient(90deg," + stops.join(",") + ")";
+  })();
+
+  /* ---------- floor plan and moving between rooms ---------- */
+  const rooms = $$(".room");
+  const planButtons = {};
+  rooms.forEach(function (room) {
+    const b = el("button", { type: "button", "aria-label": "Go to " + room.dataset.name, title: room.dataset.name });
+    b.addEventListener("click", () => go(room.id));
+    planButtons[room.id] = b;
+    $("#plan").append(el("li", null, b));
+  });
+  function go(id) {
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+  $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+
+  function setCurrent(id) {
+    const room = document.getElementById(id);
+    visit.current = id;
+    $("#here").textContent = room.dataset.name;
+    const bar = $(".bar");
+    bar.style.setProperty("--bar-bg", room.dataset.wall);
+    bar.style.setProperty("--bar-fg", room.dataset.on);
+    for (const key in planButtons) {
+      if (key === id) planButtons[key].setAttribute("aria-current", "true");
+      else planButtons[key].removeAttribute("aria-current");
+    }
+  }
+
+  let queued = false;
+  function track() {
+    queued = false;
+    const vh = window.innerHeight, mid = vh / 2;
+    let current = visit.current;
+    rooms.forEach(function (room) {
+      const box = room.getBoundingClientRect();
+      if (box.top <= mid && box.bottom > mid) current = room.id;
+      if (box.top < vh * 0.62 && box.bottom > vh * 0.38) room.classList.add("is-lit");
+    });
+    pieces.forEach(function (piece) {
+      if (piece.played) return;
+      const box = piece.room.getBoundingClientRect();
+      if (box.top < vh * 0.9 && box.bottom > vh * 0.1) paintLive(piece);
+    });
+    if (current !== visit.current) setCurrent(current);
+  }
+  function queueTrack() { if (!queued) { queued = true; requestAnimationFrame(track); } }
+  window.addEventListener("scroll", queueTrack, { passive: true });
+  window.addEventListener("resize", queueTrack);
+
+  /* ---------- the visitor's own visit, in review ---------- */
+  const SEEN_MS = 1500;
+  function stats() {
+    let total = 0, seen = 0, longest = null;
+    rooms.forEach((room) => { total += visit.dwell[room.id] || 0; });
+    pieces.forEach(function (piece) {
+      const ms = visit.dwell[piece.id] || 0;
+      if (ms >= SEEN_MS) {
+        seen++;
+        planButtons[piece.id].classList.add("is-seen");
+        if (!longest || ms > longest.ms) longest = { ms: ms, title: piece.work.title };
+      }
+    });
+    return { total: total, seen: seen, longest: longest, flips: visit.flipped.size };
+  }
+  function visitorType(s) {
+    if (s.seen === 0 && s.flips === 0) return ["The Shortcut", "You came in through the exit. The exhibition starts at the other end."];
+    if (s.flips === N) return ["The Completionist", "Every work turned around. Nothing got past you."];
+    if (s.flips === 0) return ["The Rule Follower", "You did not touch a single work. Here, you are allowed to."];
+    if (s.seen >= N - 1 && s.total < 60000) return ["The Speed Walker", "Nearly every room in under a minute."];
+    if (s.longest && s.longest.ms > 20000 && s.longest.ms > s.total * 0.35) return ["The Devotee", "One work held you longer than all the others."];
+    return ["The Wanderer", "A little of everything, at your own pace."];
+  }
+  function setText(id, text) {
+    const node = document.getElementById(id);
+    if (node.textContent !== text) node.textContent = text;
+  }
+  function renderReceipt() {
+    const s = stats(), type = visitorType(s);
+    setText("r-time", clock(s.total));
+    setText("r-rooms", s.seen + " of " + N);
+    setText("r-flips", s.flips + " of " + N);
+    setText("r-long", s.longest ? s.longest.title + ", " + clock(s.longest.ms) : "None yet");
+    setText("r-type", type[0]);
+    setText("r-typeline", type[1]);
+    const back = $("#r-back");
+    const next = pieces.find((piece) => !visit.flipped.has(piece.id));
+    if (next && N > 0) {
+      back.hidden = false;
+      setText("r-back", (s.flips === 0 ? "Start in " : "Unturned work in ") + next.room.dataset.name);
+      back.onclick = () => go(next.id);
+    } else {
+      back.hidden = true;
+    }
+  }
+  setInterval(function () {
+    const now = performance.now(), dt = Math.min(now - visit.last, 1000);
+    visit.last = now;
+    if (document.hidden) return;
+    visit.dwell[visit.current] = (visit.dwell[visit.current] || 0) + dt;
+    renderReceipt();
+  }, 500);
+
+  setCurrent("lobby");
+  track();
+  renderReceipt();
+  if (location.hash && document.getElementById(location.hash.slice(1))) {
+    document.getElementById(location.hash.slice(1)).scrollIntoView();
+  }
+})();
+</script>
+</body>
+</html>
